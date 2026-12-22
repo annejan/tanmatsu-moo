@@ -1,0 +1,36 @@
+Master of Orion for Tanmatsu
+============================
+
+Master of Orion for Tanmatsu is built from 1oom
+(https://github.com/1oom-fork/1oom), a reimplementation of the engine of
+Master of Orion (Simtex, 1993). It needs the data of the original game.
+The parts have these licences. LICENSES/ has every licence text; REUSE.toml
+and the SPDX header of each source file say which file is under which.
+
+The app as a whole is under the GNU General Public License, version 2
+(LICENSES/GPL-2.0-only.txt), because 1oom is. Each part keeps its own
+licence. All of them allow this combination.
+
+1. 1oom (components/oom/1oom, a git submodule) is copyright its authors
+   (its AUTHORS file), under the GNU General Public License, version 2 (its
+   COPYING). In it:
+   - the key names of src/kbd.h come from SDL 1.2, copyright (C) 1997-2012
+     Sam Lantinga, under the GNU Lesser General Public License, version 2.1
+     or later;
+   - the 8x8 font of src/font8x8.c is by Daniel Hepper, in the public
+     domain.
+   The app does not use 1oom's SDL, Allegro or MS-DOS code.
+
+2. The port (main/, components/oom/port/ and the build files of
+   components/oom/) is copyright (c) 2026 Anne Jan Brouwer, under the GNU
+   General Public License, version 2.
+
+3. tanmatsu-port-kit (port-kit, a git submodule) is copyright (c) 2026 Anne
+   Jan Brouwer and the authors its files name, under the MIT and BSD
+   2-clause licences, with one file under the Unlicense or CC0 1.0.
+
+4. The build scaffold (Makefile, CMakeLists.txt) comes from
+   tanmatsu-template, copyright (c) 2024 Nicolai Electronics, under CC0 1.0.
+
+No game data is in this repository or in the app. Master of Orion and its
+data are the property of their owners.
