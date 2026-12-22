@@ -1,0 +1,27 @@
+# SPDX-FileCopyrightText: 2026 Anne Jan Brouwer
+# SPDX-License-Identifier: GPL-2.0-only
+#
+# 1oom keeps its state in static arrays (the game, the UI tables). Internal
+# SRAM is for ESP-IDF and the drivers, so the engine's .bss goes to PSRAM.
+# Needs CONFIG_SPIRAM_ALLOW_BSS_SEG_EXTERNAL_MEMORY=y.
+#
+# The port's own files keep their static data in internal RAM: the mixer,
+# the colour table and the input state are used all the time, and from other
+# tasks. A name here is the name of a source file without its ending.
+
+[scheme:moo_extram_bss]
+entries:
+    bss -> extern_ram
+    common -> extern_ram
+
+[mapping:oom]
+archive: liboom.a
+entries:
+    if ESP_ALLOW_BSS_SEG_EXTERNAL_MEMORY = y:
+        * (moo_extram_bss)
+        hw_tanmatsu (default)
+        hw_input (default)
+        hw_video (default)
+        hw_audio (default)
+        os_tanmatsu (default)
+        moo_tanmatsu (default)

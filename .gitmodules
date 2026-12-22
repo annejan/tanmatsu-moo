@@ -1,0 +1,6 @@
+[submodule "port-kit"]
+	path = port-kit
+	url = https://github.com/annejan/tanmatsu-port-kit
+[submodule "components/oom/1oom"]
+	path = components/oom/1oom
+	url = https://github.com/1oom-fork/1oom
