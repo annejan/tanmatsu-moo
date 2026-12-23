@@ -72,7 +72,7 @@
 | 1 | First link: debug 0x11f810 bytes, release 0xf7420 | not yet on the badge |
 | 2 | Music: dbopl and moo_music.c. Debug 0x129700, release 0x101260 | Played on its first boot: picture, music, keys, pointer, new game, quit. Log: 6 to 11 pictures/s (the game's own pace), internal 282 KB free, PSRAM 25 MB free, game stack 3 KB used of 256. The picture was 760x475: the pixel aspect was set after the size |
 | 3 | Pixel aspect before the size: 4:3 (640x480). Fn + W: wide | Played: 4:3 and wide both look right, a few turns, sound effects with the music, a USB mouse "works perfectly". The human: the original 4:3 is the default |
-| v0.1.0 | Tag v0.1.0 (c71ea09) on main: the CI release binary (1053440 bytes), release notes, app repository pull request 344 | The release binary is NOT yet tested on the badge: install `moo-tanmatsu.bin` of v0.1.0, one start, the human confirms, then comment on the pull request |
+| v0.1.0 | Tag v0.1.0 (c71ea09) on main: the CI release binary (1053440 bytes), release notes, app repository pull request 344, merged 2026-12-23 | The release binary is NOT yet tested on the badge: install `moo-tanmatsu.bin` of v0.1.0, one start, the human confirms, then comment on the pull request |
 
 ## Lessons for the skill
 

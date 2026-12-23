@@ -5,8 +5,8 @@ badge, with [1oom](https://github.com/1oom-fork/1oom), an open source
 reimplementation of the game's engine. 1oom is a git submodule and is not
 changed: the port is a hardware layer next to it.
 
-In the Tanmatsu app repository as `com.annejan.moo`
-([pull request 344](https://github.com/Nicolai-Electronics/app-repository/pull/344)).
+In the Tanmatsu app repository as `com.annejan.moo`: install it from the
+badge's app store.
 
 Bring your own copy of the game. This repository and the app have no game
 data.
