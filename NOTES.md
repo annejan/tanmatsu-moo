@@ -5,12 +5,12 @@
 - 2026-12-23: a native port, not DOSBox ("native"), on 1oom.
 - 2026-12-23: the card was in a reader; the 35 LBX files went to `/moo`
   on it (FAT.OPL not yet: upload it over badgelink).
-- Game data: the human's GOG copy, `~/Downloads/gog_master_of_orion_2.0.0.2.sh`
+- Game data: the human's GOG copy, `gog_master_of_orion_2.0.0.2.sh`
   (a zip after a shell header; the LBX files are in `data/noarch/data/`).
   Never in the repository.
 
 - 2026-12-23: the public repository is `tanmatsu-moo`, not `-mor`; the
-  folder is renamed too (`~/Projects/tanmatsu-moo`).
+  folder is renamed too.
 - 2026-12-23, build 2 on the badge: "Copying", "nice music", "all works"
   (arrows, Fn + arrows, left space bar, a new game), power button leaves.
 - 2026-12-23, build 3: all good; 4:3 stays the default, Fn + W for wide.
