@@ -14,7 +14,8 @@ jobs:
         with:
           python-version: "3.12"
       - run: pip install reuse
-      - run: reuse lint
+      # Not plain `reuse lint`: tools/reuse-check.sh says why.
+      - run: tools/reuse-check.sh
 
   build:
     runs-on: ubuntu-latest
