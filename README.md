@@ -8,7 +8,8 @@ changed: the port is a hardware layer next to it.
 Bring your own copy of the game. This repository and the app have no game
 data.
 
-Status: work in progress, not yet released. Sound effects and music play.
+Version 0.1.0. Tested on a Tanmatsu: the whole game plays, with sound
+effects and music, saved games, the badge's keyboard and a USB mouse.
 
 ## Game data
 

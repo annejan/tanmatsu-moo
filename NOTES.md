@@ -14,6 +14,9 @@
 - 2026-12-23, build 2 on the badge: "Copying", "nice music", "all works"
   (arrows, Fn + arrows, left space bar, a new game), power button leaves.
 - 2026-12-23, build 3: all good; 4:3 stays the default, Fn + W for wide.
+- 2026-12-23: saving, loading and quitting tested by the human. "ready for
+  PR": the release goes ahead; the release build was not yet played on the
+  badge when the tag was made (another session held it).
 
 ## Decisions
 
