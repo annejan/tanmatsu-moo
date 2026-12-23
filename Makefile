@@ -2,7 +2,7 @@
 # SPDX-FileCopyrightText: 2026 Anne Jan Brouwer
 # SPDX-License-Identifier: CC0-1.0
 #
-# tanmatsu-mor (Master of Orion on 1oom): the Makefile of tanmatsu-port-kit's examples/minimal
+# tanmatsu-moo (Master of Orion on 1oom): the Makefile of tanmatsu-port-kit's examples/minimal
 # (f4ace9c), for the Tanmatsu only, with the badge targets from port-kit.mk.
 # There are no flash, flashmonitor, erase or monitor targets of its own: a
 # Tanmatsu app goes on the badge over badgelink, never over a serial port.

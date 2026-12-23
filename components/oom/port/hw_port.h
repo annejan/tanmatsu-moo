@@ -17,6 +17,7 @@ void hw_input_set_mouse_limits(int w, int h);
 
 // hw_video.c
 void     hw_video_shutdown(void);
+void     hw_video_toggle_wide(void);   // 4:3 or the panel's width
 uint32_t hw_video_take_frames(void);  // pictures made since the last call
 
 // hw_audio.c

@@ -13,6 +13,7 @@
 //   middle space bar      space
 //   Fn + F1 to F6         F7 to F12
 //   Fn + Backspace        Delete
+//   Fn + W                the picture wide (the panel's width) or 4:3
 //   volume keys           speaker volume
 //   power button          leave the game (moo_tanmatsu_leave())
 // A USB mouse moves the same pointer.
@@ -372,6 +373,10 @@ static void handle_scancode(uint32_t raw) {
             pointer_dirs      |= bit;
             sent[index].what   = SENT_POINTER;
             sent[index].key    = def.key;
+            return;
+        }
+        if (def.key == MOO_KEY_w) {
+            hw_video_toggle_wide();
             return;
         }
         if (def.key >= MOO_KEY_F1 && def.key <= MOO_KEY_F6) {

@@ -9,6 +9,11 @@
   (a zip after a shell header; the LBX files are in `data/noarch/data/`).
   Never in the repository.
 
+- 2026-12-23: the public repository is `tanmatsu-moo`, not `-mor`; the
+  folder is renamed too (`~/Projects/tanmatsu-moo`).
+- 2026-12-23, build 2 on the badge: "Copying", "nice music", "all works"
+  (arrows, Fn + arrows, left space bar, a new game), power button leaves.
+
 ## Decisions
 
 - Engine: 1oom-fork/1oom, pinned as a submodule at `components/oom/1oom`
@@ -61,9 +66,14 @@
 | Build | What changed | Result |
 |---|---|---|
 | 1 | First link: debug 0x11f810 bytes, release 0xf7420 | not yet on the badge |
-| 2 | Music: dbopl and moo_music.c. Debug 0x129700, release 0x101260 | not yet on the badge |
+| 2 | Music: dbopl and moo_music.c. Debug 0x129700, release 0x101260 | Played on its first boot: picture, music, keys, pointer, new game, quit. Log: 6 to 11 pictures/s (the game's own pace), internal 282 KB free, PSRAM 25 MB free, game stack 3 KB used of 256. The picture was 760x475: the pixel aspect was set after the size |
+| 3 | Pixel aspect before the size: 4:3 (640x480). Fn + W: wide | on the badge, waiting for the human |
 
 ## Lessons for the skill
+
+- `tpk_display_set_pixel_aspect()` only counts at the next `tpk_display_init()` or `tpk_display_set_picture_size()`: call it before, not after (the first build showed 320x200 as 760x475 with square pixels). Source: port-kit components/tpk_display/src/tpk_display.c fit(); components/oom/port/hw_video.c. Badge: yes. Belongs: display.md.
+- AppFS full of other ports' `appfs upload` installs: `fs upload` of metadata.json, the icons and the binary to `/sd/apps/<slug>/` worked, and the launcher copied it in at the start from its menu (`badgelink start` does not know an SD-only app). After that `appfs_install` with `update_card_copy` keeps both in step. Source: this session. Badge: yes. Belongs: shared-badge.md.
+- An engine with its own hardware interface (1oom `src/hw.h`, 60 functions) and a turn-based 320x200 picture: scout to first play in one session, no engine patch, played on the first boot. Badge: yes. Belongs: choosing.md.
 
 - 1oom's `menu_make_enum()` calls pass `int*` for `int32_t*`: an error from GCC 14 on riscv32 (`int32_t` is `long`). `-Wno-incompatible-pointer-types` for the engine. Source: components/oom/CMakeLists.txt. Badge: no. Belongs: scaffold/toolchain.md.
 - An include directory in the build folder given to `idf_component_register(PRIV_INCLUDE_DIRS)` must exist at configure time: add it with `target_include_directories()` after `file(MAKE_DIRECTORY)`. Source: components/oom/CMakeLists.txt. Badge: no. Belongs: scaffold/toolchain.md.

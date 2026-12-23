@@ -74,6 +74,27 @@ static void present(uint8_t* src) {
     tpk_display_present_async(pic);
 }
 
+// 320x200 was shown on a 4:3 screen: pixels 1.2 times as high as wide
+// (640x480 on the panel). Wide: square pixels, which fill the panel's width
+// (760x475) and make the picture a little flat.
+static bool wide;
+
+static float aspect_of(int w, int h) {
+    return (wide || w * 3 == h * 4) ? 1.0f : 1.2f;
+}
+
+void hw_video_toggle_wide(void) {
+    if (!video.display_started) {
+        return;
+    }
+    wide = !wide;
+    tpk_display_present_wait();
+    tpk_display_set_pixel_aspect(aspect_of(video.w, video.h));
+    tpk_display_set_picture_size((size_t)video.w, (size_t)video.h);
+    ESP_LOGI(TAG, "Picture: %s", wide ? "wide" : "4:3");
+    present(video.shown);
+}
+
 uint32_t hw_video_take_frames(void) {
     const uint32_t n = frames;
     frames           = 0;
@@ -101,6 +122,8 @@ int hw_video_init(int w, int h) {
             return -1;
         }
     }
+    // Before the size: the size works out where the picture lands.
+    tpk_display_set_pixel_aspect(aspect_of(w, h));
     esp_err_t res;
     if (!video.display_started) {
         res = tpk_display_init((size_t)w, (size_t)h);
@@ -111,8 +134,6 @@ int hw_video_init(int w, int h) {
         ESP_LOGE(TAG, "The display did not start: %s", esp_err_to_name(res));
         return -1;
     }
-    // 320x200 was shown on a 4:3 screen: pixels 1.2 times as high as wide.
-    tpk_display_set_pixel_aspect((w * 3 == h * 4) ? 1.0f : 1.2f);
     video.display_started = true;
     video.w               = w;
     video.h               = h;

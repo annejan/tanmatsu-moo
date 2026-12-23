@@ -44,6 +44,7 @@ Without one:
 | Letters, digits, F1 to F6, Esc, Enter | The game's own keys |
 | Fn + F1 to F6 | F7 to F12 |
 | Fn + Backspace | Delete |
+| Fn + W | The picture wide (the panel's width) or 4:3, as on a monitor of 1993 |
 | Volume keys | Speaker volume |
 | Power button | Leave the game. Press again to leave at once |
 
