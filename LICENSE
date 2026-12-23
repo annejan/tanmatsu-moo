@@ -29,7 +29,13 @@ licence. All of them allow this combination.
    Jan Brouwer and the authors its files name, under the MIT and BSD
    2-clause licences, with one file under the Unlicense or CC0 1.0.
 
-4. The build scaffold (Makefile, CMakeLists.txt) comes from
+4. The DOSBox OPL emulator (components/dbopl/dosbox) is copyright (C)
+   2002-2018 The DOSBox Team, under the GNU General Public License, version
+   2 or later. It is the copy of libADLMIDI, with two helper headers
+   (components/dbopl/common) copyright (c) 2017-2026 Vitaly Novichkov, under
+   the GNU Lesser General Public License, version 2.1 or later.
+
+5. The build scaffold (Makefile, CMakeLists.txt) comes from
    tanmatsu-template, copyright (c) 2024 Nicolai Electronics, under CC0 1.0.
 
 No game data is in this repository or in the app. Master of Orion and its

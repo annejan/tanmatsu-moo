@@ -8,7 +8,7 @@ changed: the port is a hardware layer next to it.
 Bring your own copy of the game. This repository and the app have no game
 data.
 
-Status: work in progress. Sound effects play. There is no music yet.
+Status: work in progress, not yet released. Sound effects and music play.
 
 ## Game data
 
@@ -17,11 +17,13 @@ GOG or Steam release.
 
 1. Make the folder `/moo` on the SD card.
 2. Copy every file that ends in `.LBX` into it.
+3. Copy `FAT.OPL` into it too, for the music. Without it the game plays
+   without music.
 
 From the GOG installer for Linux (`gog_master_of_orion_*.sh`):
 
 ```
-unzip gog_master_of_orion_2.0.0.2.sh 'data/noarch/data/*.LBX'
+unzip gog_master_of_orion_2.0.0.2.sh 'data/noarch/data/*.LBX' data/noarch/data/FAT.OPL
 ```
 
 1oom writes its configuration and the saved games to `/1oom` on the card.
@@ -68,6 +70,10 @@ its serial port.
 - `port-kit`: [tanmatsu-port-kit](https://github.com/annejan/tanmatsu-port-kit),
   for the display, the audio task, USB input, the SD log and the crash
   record.
+- `components/dbopl`: the DOSBox OPL3 emulator. `port/moo_music.c` plays the
+  game's XMIDI tunes on it with the timbres of `FAT.OPL`, as the game does on
+  an AdLib card. `tools/host/build.sh` builds a PC test that renders a tune
+  to a WAV file.
 - The game draws 8-bit pictures of 320x200. The port converts them to RGB565
   through the palette, and the PPA scales them to the panel.
 

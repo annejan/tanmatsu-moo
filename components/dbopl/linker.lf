@@ -1,0 +1,10 @@
+# SPDX-FileCopyrightText: 2026 Anne Jan Brouwer
+# SPDX-License-Identifier: GPL-2.0-or-later
+#
+# The emulator runs for every sample on the audio task: code in IRAM, so it
+# does not wait on the flash cache while the game streams textures.
+[mapping:dbopl]
+archive: libdbopl.a
+entries:
+    dbopl (noflash)
+    dbopl_c (noflash)

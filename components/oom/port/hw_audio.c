@@ -8,22 +8,29 @@
 // as upstream's SDL layer does on its one mixer channel. The port kit's
 // audio task pulls blocks from mix().
 //
-// Music: not yet. The game's music is XMIDI for an OPL card, and that needs
-// a synthesizer whose licence fits GPL-2.0-only (NOTES.md).
+// Music: 1oom turns each XMIDI tune of MUSIC.LBX into a MIDI file, and
+// moo_music.c plays it on an emulated OPL3 with the timbres of FAT.OPL from
+// the game's folder, as the game does on an AdLib card. The player runs on
+// the audio task; the game task hands it one order at a time.
 
 #include "config.h"
 
+#include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 
 #include "esp_log.h"
+#include "fmt_mus.h"
 #include "fmt_sfx.h"
 #include "freertos/FreeRTOS.h"
 #include "hw.h"
 #include "hw_port.h"
 #include "lib.h"
 #include "log.h"
+#include "moo_music.h"
+#include "moo_tanmatsu.h"
 #include "options.h"
+#include "os.h"
 #include "tpk_audio.h"
 
 static const char TAG[] = "moo-audio";
@@ -52,6 +59,21 @@ static struct {
 } voice = {.index = -1};
 static volatile int sfx_volume = 128;  // 0..128
 
+// The tunes, and the game task's order for the player on the audio task.
+typedef struct {
+    uint8_t* smf;
+    uint32_t len;
+    bool     loops;
+} mus_t;
+
+static mus_t* mustbl;
+static int    mus_num;
+static int    mus_playing = -1;  // as the game task knows it
+static bool   music_started;
+static enum { ORDER_NONE, ORDER_PLAY, ORDER_STOP, ORDER_FADE } order;
+static mus_t        order_tune;
+static volatile int music_volume = 128;  // 0..128
+
 static void mix(int16_t* samples, int frames) {
     portENTER_CRITICAL(&voice_lock);
     const int16_t* data   = voice.data;
@@ -73,6 +95,22 @@ static void mix(int16_t* samples, int frames) {
         memset(&samples[i * 2], 0, (size_t)(frames - i) * 2 * sizeof(int16_t));
     }
 
+    if (music_started) {
+        portENTER_CRITICAL(&voice_lock);
+        const int   what = order;
+        const mus_t tune = order_tune;
+        order            = ORDER_NONE;
+        portEXIT_CRITICAL(&voice_lock);
+        if (what == ORDER_PLAY) {
+            moo_music_start(tune.smf, tune.len, tune.loops);
+        } else if (what == ORDER_STOP) {
+            moo_music_stop();
+        } else if (what == ORDER_FADE) {
+            moo_music_fadeout();
+        }
+        moo_music_render(samples, frames, music_volume);
+    }
+
     portENTER_CRITICAL(&voice_lock);
     if (voice.serial == serial) {
         voice.pos = pos;
@@ -83,6 +121,8 @@ static void mix(int16_t* samples, int frames) {
     }
     portEXIT_CRITICAL(&voice_lock);
 }
+
+static void music_load_bank(void);
 
 static void voice_set(int index, const int16_t* data, uint32_t frames) {
     portENTER_CRITICAL(&voice_lock);
@@ -98,7 +138,11 @@ int hw_audio_init(void) {
     if (!opt_audio_enabled) {
         return 0;
     }
-    sfx_volume = opt_sfx_volume;
+    sfx_volume   = opt_sfx_volume;
+    music_volume = opt_music_volume;
+    if (opt_music_enabled) {
+        music_load_bank();
+    }
     if (tpk_audio_start(mix) != ESP_OK) {
         ESP_LOGW(TAG, "The sound did not start");
         return 0;  // the game plays without
@@ -115,27 +159,109 @@ void hw_audio_shutdown(void) {
     }
 }
 
-// --- music: none yet ---
+// --- music ---
 
-int hw_audio_music_init(int mus_index, const uint8_t* data, uint32_t len) {
-    (void)mus_index;
-    (void)data;
-    (void)len;
+static void music_order(int what, const mus_t* tune) {
+    portENTER_CRITICAL(&voice_lock);
+    order = what;
+    if (tune != NULL) {
+        order_tune = *tune;
+    }
+    portEXIT_CRITICAL(&voice_lock);
+}
+
+// FAT.OPL, the timbres of the game's AdLib music, from the game's folder.
+// Without it the game plays without music.
+static void music_load_bank(void) {
+    static const char* const names[] = {"FAT.OPL", "FAT.AD"};
+    const char*              dir     = os_get_path_data();
+    if (dir == NULL) {
+        dir = MOO_GAME_DIR;
+    }
+    for (size_t i = 0; i < sizeof(names) / sizeof(names[0]) && !music_started; i++) {
+        char path[160];
+        snprintf(path, sizeof(path), "%s/%s", dir, names[i]);
+        FILE* f = fopen(path, "rb");
+        if (f == NULL) {
+            continue;
+        }
+        fseek(f, 0, SEEK_END);
+        const long len = ftell(f);
+        fseek(f, 0, SEEK_SET);
+        uint8_t* bank = len > 0 && len < 0x10000 ? malloc((size_t)len) : NULL;
+        if (bank != NULL && fread(bank, 1, (size_t)len, f) == (size_t)len &&
+            moo_music_init(TPK_AUDIO_SAMPLE_RATE, bank, (uint32_t)len)) {
+            music_started = true;  // the player keeps the bank
+            ESP_LOGI(TAG, "Music: OPL3 with the timbres of %s", path);
+        } else {
+            free(bank);
+        }
+        fclose(f);
+    }
+    if (!music_started) {
+        ESP_LOGW(TAG, "No music: %s/FAT.OPL not found", dir);
+    }
+}
+
+int hw_audio_music_init(int mus_index, const uint8_t* data_in, uint32_t len_in) {
+    if (!audio_started || !music_started) {
+        return 0;
+    }
+    if (mus_index >= mus_num) {
+        const int n   = mus_index + 1;
+        mus_t*    tbl = realloc(mustbl, (size_t)n * sizeof(mus_t));
+        if (tbl == NULL) {
+            return -1;
+        }
+        memset(&tbl[mus_num], 0, (size_t)(n - mus_num) * sizeof(mus_t));
+        mustbl  = tbl;
+        mus_num = n;
+    }
+    hw_audio_music_release(mus_index);
+    mus_t* m = &mustbl[mus_index];
+    if (fmt_mus_detect(data_in, len_in) != MUS_TYPE_LBXXMID ||
+        !fmt_mus_convert_xmid(data_in, len_in, &m->smf, &m->len, &m->loops)) {
+        // WAV, Ogg and FLAC tunes of a mod are not played here.
+        m->smf = NULL;
+        log_warning("music %i: not an XMIDI tune\n", mus_index);
+        return -1;
+    }
     return 0;
 }
 
 void hw_audio_music_release(int mus_index) {
-    (void)mus_index;
+    if (mus_index < 0 || mus_index >= mus_num || mustbl[mus_index].smf == NULL) {
+        return;
+    }
+    if (mus_playing == mus_index) {
+        hw_audio_music_stop();
+    }
+    // The audio task takes the order at its next block, and may be inside
+    // one now: two blocks.
+    vTaskDelay(pdMS_TO_TICKS(40));
+    lib_free(mustbl[mus_index].smf);
+    mustbl[mus_index].smf = NULL;
 }
 
 void hw_audio_music_play(int mus_index) {
-    (void)mus_index;
+    if (audio_started && music_started && opt_music_enabled && mus_index >= 0 && mus_index < mus_num &&
+        mustbl[mus_index].smf != NULL) {
+        music_order(ORDER_PLAY, &mustbl[mus_index]);
+        mus_playing = mus_index;
+    }
 }
 
 void hw_audio_music_fadeout(void) {
+    if (music_started && mus_playing >= 0) {
+        music_order(ORDER_FADE, NULL);
+    }
 }
 
 void hw_audio_music_stop(void) {
+    if (music_started) {
+        music_order(ORDER_STOP, NULL);
+        mus_playing = -1;
+    }
 }
 
 bool hw_audio_music_volume(int volume) {
@@ -145,6 +271,7 @@ bool hw_audio_music_volume(int volume) {
     if (volume > 128) {
         volume = 128;
     }
+    music_volume     = volume;
     opt_music_volume = volume;
     return true;
 }

@@ -1,0 +1,16 @@
+# SPDX-FileCopyrightText: 2026 Anne Jan Brouwer
+# SPDX-License-Identifier: CC0-1.0
+version = 1
+
+# Copied unchanged from libADLMIDI (https://github.com/Wohlstand/libADLMIDI)
+# 117a2d7, src/chips/dosbox/.
+[[annotations]]
+path = ["dosbox/dbopl.cpp", "dosbox/dbopl.h"]
+SPDX-FileCopyrightText = "2002-2018 The DOSBox Team"
+SPDX-License-Identifier = "GPL-2.0-or-later"
+
+# Copied unchanged from libADLMIDI 117a2d7, src/chips/common/.
+[[annotations]]
+path = ["common/mutex.hpp", "common/ptr.hpp"]
+SPDX-FileCopyrightText = "2017-2026 Vitaly Novichkov (Wohlstand)"
+SPDX-License-Identifier = "LGPL-2.1-or-later"

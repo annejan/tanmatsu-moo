@@ -8,7 +8,7 @@
 # (src/Makefile.am: util, audio and ui sources; src/game; src/ui/classic),
 # with these differences:
 #  - no src/hw/sdl: port/hw_*.c is the hardware layer (the functions of
-#    src/hw.h);
+#    src/hw.h), and port/moo_music.c plays the music on components/dbopl;
 #  - no src/os/unix: port/os_tanmatsu.c and port/osdefs.h;
 #  - port/config.h stands in for autoconf's, and version.inc is written here.
 
@@ -39,6 +39,7 @@ set(port_srcs
     ${P}/hw_input.c
     ${P}/hw_video.c
     ${P}/hw_audio.c
+    ${P}/moo_music.c
     ${P}/os_tanmatsu.c
     ${P}/moo_tanmatsu.c)
 
@@ -51,6 +52,7 @@ idf_component_register(
         esp_timer
         esp_pm
         fatfs
+        dbopl
         tpk_badge_hid
         tpk_display
         tpk_audio

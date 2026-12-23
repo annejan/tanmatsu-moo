@@ -23,5 +23,6 @@ entries:
         hw_input (default)
         hw_video (default)
         hw_audio (default)
+        moo_music (default)
         os_tanmatsu (default)
         moo_tanmatsu (default)
