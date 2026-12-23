@@ -74,6 +74,17 @@
 | 3 | Pixel aspect before the size: 4:3 (640x480). Fn + W: wide | Played: 4:3 and wide both look right, a few turns, sound effects with the music, a USB mouse "works perfectly". The human: the original 4:3 is the default |
 | v0.1.0 | Tag v0.1.0 (c71ea09) on main: the CI release binary (1053440 bytes), release notes, app repository pull request 344, merged 2026-12-23 | The release binary is NOT yet tested on the badge: install `moo-tanmatsu.bin` of v0.1.0, one start, the human confirms, then comment on the pull request |
 
+## Next version
+
+- The v0.1.0 release binary has not run on the badge (only debug builds
+  were played). Install it, one start, the human confirms.
+- Update `port-kit` to 8a93df8 or newer: crash records then carry the app's
+  identity. RTC memory is shared by all apps, and Heroes II found an assert
+  record (core 1, IDLE1) at its first start that it did not make; this
+  app's runs before it are suspected, not proved.
+- Read `/sd/1oom/log.txt` and `log.old.txt` of the build 3 runs for an
+  assert, and tell the skills session.
+
 ## Lessons for the skill
 
 - `tpk_display_set_pixel_aspect()` only counts at the next `tpk_display_init()` or `tpk_display_set_picture_size()`: call it before, not after (the first build showed 320x200 as 760x475 with square pixels). Source: port-kit components/tpk_display/src/tpk_display.c fit(); components/oom/port/hw_video.c. Badge: yes. Belongs: display.md.
