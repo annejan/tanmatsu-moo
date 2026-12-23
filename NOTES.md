@@ -13,6 +13,7 @@
   folder is renamed too (`~/Projects/tanmatsu-moo`).
 - 2026-12-23, build 2 on the badge: "Copying", "nice music", "all works"
   (arrows, Fn + arrows, left space bar, a new game), power button leaves.
+- 2026-12-23, build 3: all good; 4:3 stays the default, Fn + W for wide.
 
 ## Decisions
 
@@ -67,7 +68,7 @@
 |---|---|---|
 | 1 | First link: debug 0x11f810 bytes, release 0xf7420 | not yet on the badge |
 | 2 | Music: dbopl and moo_music.c. Debug 0x129700, release 0x101260 | Played on its first boot: picture, music, keys, pointer, new game, quit. Log: 6 to 11 pictures/s (the game's own pace), internal 282 KB free, PSRAM 25 MB free, game stack 3 KB used of 256. The picture was 760x475: the pixel aspect was set after the size |
-| 3 | Pixel aspect before the size: 4:3 (640x480). Fn + W: wide | on the badge, waiting for the human |
+| 3 | Pixel aspect before the size: 4:3 (640x480). Fn + W: wide | Played: 4:3 and wide both look right, a few turns, sound effects with the music, a USB mouse "works perfectly". The human: the original 4:3 is the default |
 
 ## Lessons for the skill
 
