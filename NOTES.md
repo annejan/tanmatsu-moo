@@ -72,18 +72,15 @@
 | 1 | First link: debug 0x11f810 bytes, release 0xf7420 | not yet on the badge |
 | 2 | Music: dbopl and moo_music.c. Debug 0x129700, release 0x101260 | Played on its first boot: picture, music, keys, pointer, new game, quit. Log: 6 to 11 pictures/s (the game's own pace), internal 282 KB free, PSRAM 25 MB free, game stack 3 KB used of 256. The picture was 760x475: the pixel aspect was set after the size |
 | 3 | Pixel aspect before the size: 4:3 (640x480). Fn + W: wide | Played: 4:3 and wide both look right, a few turns, sound effects with the music, a USB mouse "works perfectly". The human: the original 4:3 is the default |
-| v0.1.0 | Tag v0.1.0 (c71ea09) on main: the CI release binary (1053440 bytes), release notes, app repository pull request 344, merged 2026-12-23 | The release binary is NOT yet tested on the badge: install `moo-tanmatsu.bin` of v0.1.0, one start, the human confirms, then comment on the pull request |
+| v0.1.0 | Tag v0.1.0 (c71ea09) on main: the CI release binary (1053440 bytes), release notes, app repository pull request 344, merged 2026-12-23 | 2026-12-23: the CI binary went to `/sd/apps/com.annejan.moo`, the launcher copied it into AppFS (1028K; it evicted First Light for room). The human played it: "all was fun", left through the game's menu |
 
 ## Next version
 
-- The v0.1.0 release binary has not run on the badge (only debug builds
-  were played). Install it, one start, the human confirms.
 - Update `port-kit` to 8a93df8 or newer: crash records then carry the app's
   identity. RTC memory is shared by all apps, and Heroes II found an assert
   record (core 1, IDLE1) at its first start that it did not make; this
   app's runs before it are suspected, not proved.
-- Read `/sd/1oom/log.txt` and `log.old.txt` of the build 3 runs for an
-  assert, and tell the skills session.
+- The build 3 logs were read on 2026-12-23: no assert in them.
 
 ## Lessons for the skill
 
